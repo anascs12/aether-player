@@ -225,12 +225,19 @@ pub struct AeAssImage {
     pub bitmap: *const u8,
 }
 
+// The FFmpeg libraries the shim calls. They are linked from an empty block:
+// on Windows, `#[link]` on a block marks its functions as imported from a
+// DLL, and the shim's own functions come from a static library.
 #[link(name = "avformat")]
 #[link(name = "avcodec")]
 #[link(name = "avfilter")]
 #[link(name = "avutil")]
 #[link(name = "swscale")]
 #[link(name = "swresample")]
+unsafe extern "C" {}
+
+// Implemented in shim/aether_shim.c, compiled into a static library by
+// build.rs.
 unsafe extern "C" {
     pub fn ae_err_eof() -> c_int;
     pub fn ae_err_eagain() -> c_int;

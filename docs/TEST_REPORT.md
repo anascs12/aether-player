@@ -1,8 +1,8 @@
 # Test report
 
 Results from the latest full run, with environment and method. Update this
-page whenever the suite is run in full. Nothing has run on macOS, Windows
-or GitHub CI yet.
+page whenever the suite is run in full. Nothing has run on macOS or
+Windows yet, apart from the CI attempts below.
 
 * **Date:** 2026-12-13
 * **Machine:** Ubuntu 26.04, Linux 7.0.0-48; Intel i7-8665U, UHD 620
@@ -20,13 +20,13 @@ or GitHub CI yet.
 
 ## Automated tests: `cargo test --workspace --locked`
 
-**114 passed, 0 failed, 0 ignored.**
+**115 passed, 0 failed, 0 ignored.**
 
 | Crate / target | Tests | Result |
 |---|---:|---|
 | `aether-app` (unit) | 2 | Pass |
 | `aether-audio` (unit; opens the default device muted) | 12 | Pass |
-| `aether-core` (unit) | 46 | Pass |
+| `aether-core` (unit) | 47 | Pass |
 | `aether-engine` (unit) | 13 | Pass |
 | `aether-engine` `tests/playback.rs` | 11 | Pass |
 | `aether-ffmpeg` (unit) | 3 | Pass |
@@ -89,6 +89,19 @@ of 12 copies failed; after them, 24 of 24 passed.
 `aether.exe` with no warnings. Its imports are system DLLs, the Universal
 CRT and the bundled FFmpeg DLLs, with no MinGW runtime DLLs. Nothing was
 run: there is no Windows machine or Wine here.
+
+## GitHub CI
+
+First run, 2026-12-13, on commit `75d2136`
+([CI run 49045588546](https://github.com/anascs12/aether-player/actions/runs/49045588546)):
+
+| Job | Result |
+|---|---|
+| Linux (Ubuntu 26.04 container): fmt, clippy, tests, metadata, licenses | Pass |
+| Dependency audit (`cargo audit`) | Pass |
+| Fuzz smoke test | Fail: `media_source` found a round-trip bug in long `file://` URIs (fixed since) |
+| Windows (windows-2022, MSVC) | Fail at link: the shim's functions were declared as DLL imports (fixed since) |
+| macOS | Not started: GitHub no longer offers the `macos-14` image (now `macos-latest`) |
 
 ## Fuzzing
 

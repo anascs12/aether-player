@@ -47,13 +47,18 @@ impl MediaSource {
         if s.is_empty() {
             return Err(SourceError::Empty);
         }
-        if s.len() > MAX_URL_LEN {
+        // A file:// URI can be three times longer than its path, because any
+        // byte may be percent-encoded; the path itself is checked below.
+        if s.len() > 3 * MAX_URL_LEN {
             return Err(SourceError::TooLong);
         }
         if s.chars().any(|c| c.is_control()) {
             return Err(SourceError::ControlCharacters);
         }
         let Some((scheme, rest)) = split_scheme(s) else {
+            if s.len() > MAX_URL_LEN {
+                return Err(SourceError::TooLong);
+            }
             return Ok(Self::File(PathBuf::from(s)));
         };
         let scheme_l = scheme.to_ascii_lowercase();
@@ -65,9 +70,15 @@ impl MediaSource {
                 return Err(SourceError::Malformed);
             }
             let decoded = percent_decode(path).ok_or(SourceError::Malformed)?;
+            if decoded.len() > MAX_URL_LEN {
+                return Err(SourceError::TooLong);
+            }
             #[cfg(windows)]
             let decoded = decoded.trim_start_matches('/').replace('/', "\\");
             return Ok(Self::File(PathBuf::from(decoded)));
+        }
+        if s.len() > MAX_URL_LEN {
+            return Err(SourceError::TooLong);
         }
         if !ALLOWED_SCHEMES.contains(&scheme_l.as_str()) {
             return Err(SourceError::UnsupportedScheme(scheme.to_owned()));
@@ -458,6 +469,19 @@ mod tests {
             MediaSource::parse(&"a".repeat(9000)),
             Err(SourceError::TooLong)
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn long_paths_survive_percent_encoding() {
+        // Found by the media_source fuzz target: a path within the limit
+        // can triple in length as a file:// URI.
+        let src = MediaSource::File(PathBuf::from(format!("/{}", "(".repeat(4000))));
+        let uri = src.to_uri();
+        assert!(uri.len() > MAX_URL_LEN);
+        assert_eq!(MediaSource::parse(&uri), Ok(src));
+        let too_long = format!("file:///{}", "%28".repeat(MAX_URL_LEN));
+        assert_eq!(MediaSource::parse(&too_long), Err(SourceError::TooLong));
     }
 
     #[test]
