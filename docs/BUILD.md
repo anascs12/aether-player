@@ -46,18 +46,18 @@ the system's runtime libraries, rewrites their `.pc` files, and writes a
 git-ignored `.cargo/config.toml` that sets `PKG_CONFIG_PATH`. Set
 `AETHER_SYSROOT` to use another location (no spaces).
 
-## macOS (untested)
+## macOS (builds and passes tests in CI; not used yet)
 
 ```sh
 brew install ffmpeg libass pkg-config
 cargo build --release -p aether-app
 ```
 
-Expected: audio via CoreAudio, rendering via Metal, hardware decoding via
-VideoToolbox. File dialogs run on the main thread there, as macOS requires.
+In CI (macOS 26, Apple Silicon) the tests exercised Metal rendering and
+VideoToolbox hardware decoding. Audio goes through CoreAudio. File dialogs run on the main thread there, as macOS requires.
 Packaging notes are in `packaging/macos/README.md`.
 
-## Windows (compiles; never run)
+## Windows (builds and passes tests in CI; not used yet)
 
 ### Cross-compiling from Linux
 
@@ -67,7 +67,8 @@ llvm-mingw (UCRT) and a BtbN FFmpeg 8.1 shared GPL build. It also needs
 the Rust target (`rustup target add x86_64-pc-windows-gnullvm`). It
 builds `aether.exe` and writes
 `dist/aether-<version>-windows-x86_64.zip`. On 2026-12-13 this compiled
-without warnings and produced an 88 MB zip. Nobody has run it on Windows.
+without warnings and produced an 88 MB zip. That zip itself has not been
+run; the CI job builds a separate MSVC one.
 This FFmpeg build has no libass, so subtitles show as plain text.
 
 ### On Windows

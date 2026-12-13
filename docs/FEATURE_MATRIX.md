@@ -10,8 +10,9 @@ Legend:
 * ⬜ code exists but has never been built on that platform;
 * ❌ not implemented.
 
-**macOS has never been built, and Windows has never been run** (it
-cross-compiles from Linux), so every cell in those columns is at best ⬜.
+**macOS and Windows build and pass the automated tests in CI, but the app
+has never been used on them**, so every cell in those columns is at best
+⬜.
 
 ## Platform backends
 

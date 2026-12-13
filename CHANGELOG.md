@@ -7,8 +7,8 @@ follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 First development version, 0.1.0. Nothing has been released or tagged.
-Linux only. Windows cross-compiles but has never been run; macOS has not
-been built
+Used on Linux. macOS and Windows build and pass the automated tests in
+CI, but the app has not been used on them
 ([KNOWN_ISSUES](docs/KNOWN_ISSUES.md)).
 
 ### Added

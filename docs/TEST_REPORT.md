@@ -16,7 +16,7 @@ Windows yet, apart from the CI attempts below.
 | `cargo fmt --all --check` | Pass |
 | `cargo clippy --workspace --all-targets --locked -- -D warnings` | Pass, no warnings |
 | The same with `--features aether-app/dev-automation` | Pass, no warnings |
-| `cargo audit` | **Not run.** Not installed on the machine; the CI job runs it |
+| `cargo audit` | Not installed here; passes in CI (437 crates, no advisories) |
 
 ## Automated tests: `cargo test --workspace --locked`
 
@@ -112,6 +112,22 @@ Second run, on commit `c687037`
 | Fuzz smoke test (5 targets, 60 s each) | Pass |
 | macOS (`macos-latest`, image macos-26-arm64, Homebrew FFmpeg) | **First macOS build.** Build, all tests and the release binary pass. Skipped tests could not be told apart from passes in that log; two fixtures (Theora, Vorbis) were not generated because Homebrew's FFmpeg lacks those encoders |
 | Windows (windows-2022, MSVC) | Builds and links. One test failed: `uris_round_trip_and_hide_credentials` used a Unix path, which is not absolute on Windows (test fixed; `file:///C:/…` now keeps the drive colon). The remaining crates did not run because cargo stopped at the first failure; CI now uses `--no-fail-fast` |
+
+Third run, on commit `ee3555c`
+([CI run 49094978336](https://github.com/anascs12/aether-player/actions/runs/49094978336)):
+**all five jobs pass.** The macOS and Windows test steps now print which
+integration tests skipped themselves.
+
+| Job | Tests | Skipped | Notes |
+|---|---|---|---|
+| Linux (Ubuntu 26.04 container) | 115 passed | (not listed) | Also fmt, clippy, desktop and AppStream validation, license bundle |
+| macOS (macos-26-arm64) | 115 passed, 0 failed | none | GPU tests on Metal ("Apple Paravirtual device"); VideoToolbox hardware decoding used |
+| Windows (windows-2022, MSVC) | 114 passed, 0 failed | 2 audio-device tests (no sound card); the libass render check (no libass) | GPU tests on Direct3D 12 with Microsoft Basic Render Driver (software); no hardware decoder, so the software fallback ran. One test is Unix-only |
+| Fuzz smoke test | 5 targets × 60 s | | No crashes |
+| Dependency audit | 437 crates, 1641 advisories | | No vulnerabilities |
+
+CI uploads `aether-macos-arm64-binary` (a bare binary, 8 MB) and
+`aether-windows-x86_64` (a zip, 90 MB). They are kept for 90 days.
 
 Nothing has been run interactively on macOS or Windows; these are CI test
 results only.

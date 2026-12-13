@@ -40,9 +40,9 @@ cargo fmt --all
 * Avoid long, heavy CPU work (4K software decoding, full release builds)
   while the user is watching something. Use `nice -n 19` for builds.
 * No fake features, placeholder UI, invented numbers or untested "works on"
-  claims. Docs say "untested" when that is the truth. macOS has never
-  been built; Windows cross-compiles (`scripts/cross-windows.sh`) but has
-  never been run.
+  claims. Docs say "untested" when that is the truth. macOS and Windows
+  build and pass the test suite in GitHub CI only; nobody has used the
+  app there.
 * `unsafe` code lives only in `crates/aether-ffmpeg`, and every block needs
   a `// SAFETY:` comment. FFmpeg is reached only through
   `shim/aether_shim.c` ([ADR 0002](docs/adr/0002-ffmpeg-behind-a-c-shim.md)).

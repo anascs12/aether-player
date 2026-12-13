@@ -1,8 +1,10 @@
 # macOS packaging (not done yet)
 
-Aether Player has **never been built on macOS**. This page lists what a macOS
-release needs, so the work can be picked up on a Mac. Nothing here has
-been tried.
+Aether Player builds on macOS and passes its tests in GitHub CI
+(`macos-latest`, macOS 26 on Apple Silicon, Homebrew FFmpeg and libass;
+VideoToolbox hardware decoding and the Metal renderer were exercised). CI
+uploads a bare `aether` binary. **Nobody has used the app on a Mac yet**,
+and nothing below has been tried.
 
 ## Build
 
@@ -11,7 +13,7 @@ brew install ffmpeg libass pkg-config
 cargo build --release --locked -p aether-app
 ```
 
-Expect compile fixes on the first build. The macOS-specific code paths are
+This builds without changes in CI. The macOS-specific code paths are
 file dialogs on the main thread (`crates/aether-ui/src/app.rs`),
 VideoToolbox in the shim's hardware-device list, and per-OS paths from the
 `directories` crate.

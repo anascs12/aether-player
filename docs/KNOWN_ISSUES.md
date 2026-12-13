@@ -6,16 +6,17 @@ same change.
 
 ## Platforms
 
-* **Only Linux has been run.** The development machine runs Ubuntu 26.04
-  (GNOME on Wayland) with Intel UHD 620 graphics and Mesa 26.2. The code
-  has `cfg` paths for macOS and Windows (file dialogs, paths,
-  VideoToolbox, D3D11VA/DXVA2). The CI jobs for those platforms are marked
-  experimental (see [BUILD.md](BUILD.md)).
-* **Windows compiles but has never run.** `scripts/cross-windows.sh`
-  cross-compiles it on Linux with llvm-mingw (2026-12-13, no warnings).
-  That build has no libass, so subtitles show as plain text without
-  ASS/SSA styling.
-* **macOS has never been compiled.**
+* **Only Linux has been used interactively.** The development machine
+  runs Ubuntu 26.04 (GNOME on Wayland) with Intel UHD 620 graphics and
+  Mesa 26.2.
+* **macOS and Windows are tested by CI only.** On GitHub's runners both
+  build and pass the test suite (2026-12-13; see
+  [TEST_REPORT](TEST_REPORT.md#github-ci)). Nobody has opened the window,
+  used file dialogs or listened to audio there. The Windows runner has no
+  sound card and only a software GPU.
+* **Windows builds have no libass.** The CI job and
+  `scripts/cross-windows.sh` use BtbN's FFmpeg, which has no libass, so
+  subtitles show as plain text without ASS/SSA styling.
 * **No NVIDIA or AMD testing.** Hardware decoding was verified only with
   VA-API on Intel.
 * **X11 is only tested under Xvfb**, which renders in software (Mesa

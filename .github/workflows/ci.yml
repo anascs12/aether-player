@@ -1,10 +1,8 @@
 # Continuous integration for Aether Player.
 #
-# Written on 2026-12-13 and NOT yet run on GitHub: expect to fix details on
-# the first run. Only the Linux job mirrors a configuration that has been
-# built and tested locally (Ubuntu 26.04, FFmpeg 8.0.1). The macOS and
-# Windows jobs are exploratory (continue-on-error) because neither platform
-# has been built yet; see docs/BUILD.md.
+# Linux, macOS and Windows build and run the test suite; all three passed
+# first on 2026-12-13. The macOS and Windows jobs are the only places those
+# platforms are tested (see docs/TEST_REPORT.md).
 #
 # No secrets are used. The default GITHUB_TOKEN is limited to read access.
 name: CI
@@ -105,9 +103,8 @@ jobs:
           path: fuzz/artifacts/
 
   macos:
-    name: macOS (experimental)
+    name: macOS
     runs-on: macos-latest
-    continue-on-error: true
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -136,9 +133,8 @@ jobs:
           path: target/release/aether
 
   windows:
-    name: Windows (experimental)
+    name: Windows
     runs-on: windows-2022
-    continue-on-error: true
     timeout-minutes: 90
     defaults:
       run:

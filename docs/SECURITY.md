@@ -113,6 +113,7 @@ are fuzzed continuously upstream by OSS-Fuzz.
   same exposure. A sandboxed decode process is on the [ROADMAP](../ROADMAP.md).
 * Release artifacts are not yet signed. Signing keys will never be stored
   in the repository.
-* Dependency advisories: CI runs `cargo audit`
-  (`.github/workflows/ci.yml`), but neither CI nor `cargo audit` has run
-  yet (see [TEST_REPORT.md](TEST_REPORT.md)).
+* Dependency advisories: CI runs `cargo audit` on every push
+  (`.github/workflows/ci.yml`). On 2026-12-13 it checked 437 crates
+  against 1641 RustSec advisories and found none
+  (see [TEST_REPORT.md](TEST_REPORT.md#github-ci)).

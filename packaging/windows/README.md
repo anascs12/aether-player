@@ -1,12 +1,13 @@
 # Windows packaging (not done yet)
 
-Aether Player has **never been run on Windows**. It does cross-compile
-from Linux: `scripts/cross-windows.sh --fetch` downloads a pinned
+Aether Player builds on Windows and passes its tests in GitHub CI
+(windows-2022, MSVC). **Nobody has used the app on Windows yet.** It also
+cross-compiles from Linux: `scripts/cross-windows.sh --fetch` downloads a pinned
 llvm-mingw toolchain and a pinned BtbN FFmpeg build, then writes
 `dist/aether-<version>-windows-x86_64.zip` (aether.exe, the FFmpeg DLLs,
 licenses and a README). That zip has no libass, so subtitles show as plain
-text. The experimental CI job in `.github/workflows/ci.yml` builds and
-tests on a real Windows runner.
+text. The CI job in `.github/workflows/ci.yml` builds and tests on a real
+Windows runner and uploads the same kind of zip.
 
 This page lists what a proper Windows release still needs.
 

@@ -8,10 +8,11 @@ VLC 3.0.24 ([docs/rea/](docs/rea/VLC_ANALYSIS.md)).
 > derived from the code of VideoLAN or the VLC media player. "VLC" is a
 > trademark of VideoLAN and is used here only to describe what was studied.
 
-**Status: pre-release (0.1.0).** It runs on **Linux only** so far
-(Ubuntu 26.04, GNOME/Wayland, Intel graphics). A Windows build
-cross-compiles from Linux but has never been run on Windows, and macOS has
-never been built. See
+**Status: pre-release (0.1.0).** It has been used on **Linux** (Ubuntu
+26.04, GNOME/Wayland, Intel graphics). On **macOS** (Apple Silicon) and
+**Windows** (x86-64) it builds and passes the automated tests in
+[CI](https://github.com/anascs12/aether-player/actions), but nobody has
+used the app on either yet. See
 [KNOWN_ISSUES](docs/KNOWN_ISSUES.md).
 
 ## Features

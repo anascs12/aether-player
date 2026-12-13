@@ -8,10 +8,10 @@ it.
 
 - [ ] Measure CPU, memory and startup on a real display. The figures in
       [docs/PERFORMANCE.md](docs/PERFORMANCE.md) were taken under Xvfb.
-- [ ] Push to a Git host and get `.github/workflows/ci.yml` green. The
-      macOS and Windows jobs may stay experimental.
-- [ ] Run `cargo audit` (not installed on the development machine) and
-      record the result in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+- [x] Push to GitHub and get `.github/workflows/ci.yml` green on Linux,
+      macOS and Windows (2026-12-13).
+- [x] Run `cargo audit` (in CI; recorded in
+      [docs/TEST_REPORT.md](docs/TEST_REPORT.md)).
 - [x] Replace the "VLC" working name ([KNOWN_ISSUES](docs/KNOWN_ISSUES.md#naming)).
 
 ## Testing gaps
@@ -44,7 +44,9 @@ it.
 
 ## Platforms
 
-- [ ] First macOS build ([packaging/macos/README.md](packaging/macos/README.md)).
+- [x] First macOS build (CI).
+- [ ] First interactive use on macOS, then an app bundle
+      ([packaging/macos/README.md](packaging/macos/README.md)).
 - [x] First Windows build: cross-compiled with `scripts/cross-windows.sh`.
 - [ ] First Windows run, then libass in the Windows package
       ([packaging/windows/README.md](packaging/windows/README.md)).
