@@ -55,11 +55,21 @@ version, license expression and source URL, followed by the license texts
 from its published sources. `packaging/linux/package.sh` runs it and installs
 the result as `share/doc/aether/THIRD_PARTY_LICENSES.txt`. The script exits
 with status 2 if any crate is left without a license text, which fails the
-package build. On 2026-12-13 it covered all 291 crates (about 2.5 MB of
-text).
+package build. On 2026-12-13 it covered every crate: 291 for Linux, 223 for
+macOS and 209 for Windows.
 
-The bundle depends on the target, so it has to be regenerated for each
-platform package. macOS and Windows packages do not exist yet.
+Some crates are published without a license file:
+* Apache-2.0 or BSL-1.0 crates get the full standard text, copied from
+  another crate in the same build.
+* For the macOS-only `objc2` family (MIT), the upstream `LICENSE-MIT.txt`
+  is kept in `packaging/third-party-licenses/`, with the commit it came
+  from noted in the script.
+* `dispatch` 0.2.0 (MIT) has no license text anywhere upstream. Its entry
+  uses the standard MIT text with the copyright line taken from the
+  crate's authors field, and the bundle says so.
+
+The bundle depends on the target, so each platform package
+(`packaging/{linux,macos,windows}/package.sh`) regenerates it.
 
 ## Fonts and media at run time
 

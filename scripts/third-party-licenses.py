@@ -11,9 +11,10 @@ directory and its first-level subdirectories (font licences live in
 fonts/, for example). A crate published without any license file is used
 under a standard license its expression offers (Apache-2.0 or BSL-1.0),
 whose full text is copied once, at the end, from another crate in the same
-dependency graph that ships it. Any other crate without a license file is
-reported and the script exits with status 2, so a release can be blocked
-on it.
+dependency graph that ships it, or with a text kept in
+packaging/third-party-licenses/ for a few known crates (see VENDORED).
+Any other crate without a license file is reported and the script exits
+with status 2, so a release can be blocked on it.
 
 Run by packaging/linux/package.sh. Needs only Python 3 and cargo.
 """
@@ -55,6 +56,33 @@ STANDARD = {
     "Apache-2.0": "TERMS AND CONDITIONS FOR USE",
     "BSL-1.0": "Boost Software License - Version 1.0",
 }
+
+
+# Crates published without a license file whose license text lives only in
+# their source repository. Applied only when the crate's repository matches.
+VENDORED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "..", "packaging", "third-party-licenses")
+OBJC2 = ("github.com/madsmtm/objc2", "objc2-LICENSE-MIT.txt",
+         "LICENSE-MIT.txt from https://github.com/madsmtm/objc2 "
+         "(commit ee9a7ada2131f5944b8750428e265c15632f2a19)")
+VENDORED = {
+    **{name: OBJC2 for name in (
+        "block2", "objc-sys", "objc2", "objc2-encode", "objc2-foundation",
+        "objc2-app-kit", "objc2-core-data", "objc2-core-image", "objc2-metal",
+        "objc2-quartz-core")},
+    "dispatch": ("github.com/SSheldon/rust-dispatch", "dispatch-MIT.txt",
+                 "the standard MIT text with the copyright line taken from the "
+                 "crate's authors field; neither the crate nor its repository "
+                 "(https://github.com/SSheldon/rust-dispatch) has a license file"),
+}
+
+
+def vendored(p):
+    """(path, note) of a kept license text for this crate, or None."""
+    v = VENDORED.get(p["name"])
+    if v and v[0] in (p.get("repository") or "") and (p.get("license") or "") == "MIT":
+        return os.path.join(VENDORED_DIR, v[1]), v[2]
+    return None
 
 
 def offered_standard(expr: str):
@@ -135,7 +163,12 @@ def main() -> int:
             out.write(f"License: {p.get('license') or '(see file)'}\n")
             if p.get("repository"):
                 out.write(f"Source: {p['repository']}\n")
-            if not files:
+            kept = None if files else vendored(p)
+            if kept:
+                with open(kept[0], encoding="utf-8") as fh:
+                    out.write(f"(The crate ships no license file. Text below: {kept[1]}.)\n")
+                    out.write(f"\n--- MIT license ---\n{fh.read().rstrip()}\n")
+            elif not files:
                 spdx = offered_standard(p.get("license") or "")
                 if spdx:
                     needed.add(spdx)
