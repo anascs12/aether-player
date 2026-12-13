@@ -1,0 +1,19 @@
+[package]
+name = "aether-engine"
+description = "Playback engine: demux/decode threads, packet and frame queues, A/V sync."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+aether-audio.workspace = true
+aether-core.workspace = true
+aether-ffmpeg.workspace = true
+crossbeam-channel.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

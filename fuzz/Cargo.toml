@@ -1,0 +1,62 @@
+# Fuzz targets for Aether Player's own parsers (cargo-fuzz / libFuzzer).
+#
+#   cargo install cargo-fuzz
+#   cargo +nightly fuzz run media_source
+#
+# Kept out of the main workspace so normal builds never need nightly or
+# libFuzzer. FFmpeg/libass are fuzzed upstream (OSS-Fuzz); these targets
+# cover the code that is ours.
+[package]
+name = "aether-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+aether-core = { path = "../crates/aether-core" }
+
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "media_source"
+path = "fuzz_targets/media_source.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "playlist"
+path = "fuzz_targets/playlist.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "settings"
+path = "fuzz_targets/settings.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "chord"
+path = "fuzz_targets/chord.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "names"
+path = "fuzz_targets/names.rs"
+test = false
+doc = false
+bench = false

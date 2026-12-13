@@ -1,0 +1,27 @@
+[package]
+name = "aether-app"
+description = "Aether Player executable."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "aether"
+path = "src/main.rs"
+
+[features]
+dev-automation = ["aether-ui/dev-automation"]
+
+[dependencies]
+aether-core.workspace = true
+aether-engine.workspace = true
+aether-ui.workspace = true
+anyhow.workspace = true
+directories.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

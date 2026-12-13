@@ -1,0 +1,21 @@
+[package]
+name = "aether-renderer"
+description = "wgpu video renderer: YUV planes to RGB with colour management and picture adjustments."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+aether-core.workspace = true
+aether-engine.workspace = true
+bytemuck.workspace = true
+eframe.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+aether-ffmpeg.workspace = true
+
+[lints]
+workspace = true

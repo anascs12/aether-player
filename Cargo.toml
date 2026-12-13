@@ -1,0 +1,61 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/aether-core",
+    "crates/aether-ffmpeg",
+    "crates/aether-audio",
+    "crates/aether-engine",
+    "crates/aether-renderer",
+    "crates/aether-library",
+    "crates/aether-ui",
+    "crates/aether-app",
+]
+default-members = ["crates/aether-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/anascs12/aether-player"
+
+[workspace.dependencies]
+aether-core = { path = "crates/aether-core" }
+aether-ffmpeg = { path = "crates/aether-ffmpeg" }
+aether-audio = { path = "crates/aether-audio" }
+aether-engine = { path = "crates/aether-engine" }
+aether-renderer = { path = "crates/aether-renderer" }
+aether-ui = { path = "crates/aether-ui" }
+aether-library = { path = "crates/aether-library" }
+
+anyhow = "1.0.100"
+bytemuck = { version = "1.20", features = ["derive"] }
+cc = "1.2"
+cpal = "0.18"
+crossbeam-channel = "0.5.15"
+directories = "6"
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "system_fonts", "wayland", "wgpu", "x11"] }
+pkg-config = "0.3"
+rfd = "0.18"
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1.0.200", features = ["derive"] }
+thiserror = "2"
+toml = "1"
+tracing = "0.1.40"
+tracing-subscriber = { version = "0.3.19", default-features = false, features = ["fmt", "std", "ansi"] }
+zbus = "5.19"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "allow"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2

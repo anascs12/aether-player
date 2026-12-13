@@ -1,0 +1,28 @@
+[package]
+name = "aether-ui"
+description = "Aether Player desktop interface (egui) and design system."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# Scripted UI driving and snapshots for development (never in releases).
+dev-automation = []
+
+[dependencies]
+aether-core.workspace = true
+aether-engine.workspace = true
+aether-library.workspace = true
+aether-renderer.workspace = true
+eframe.workspace = true
+rfd.workspace = true
+tracing.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# D-Bus: MPRIS now-playing/media keys and screensaver inhibition.
+zbus.workspace = true
+
+[lints]
+workspace = true

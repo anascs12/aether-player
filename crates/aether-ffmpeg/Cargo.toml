@@ -1,0 +1,24 @@
+[package]
+name = "aether-ffmpeg"
+description = "Narrow, safe Rust interface to FFmpeg (and libass) through a small C shim."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "aether_shim"
+build = "build.rs"
+
+[features]
+default = ["libass"]
+libass = []
+
+[dependencies]
+tracing.workspace = true
+
+[build-dependencies]
+cc.workspace = true
+pkg-config.workspace = true
+
+[lints]
+workspace = true

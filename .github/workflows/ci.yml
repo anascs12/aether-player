@@ -1,0 +1,179 @@
+# Continuous integration for Aether Player.
+#
+# Written on 2026-12-13 and NOT yet run on GitHub: expect to fix details on
+# the first run. Only the Linux job mirrors a configuration that has been
+# built and tested locally (Ubuntu 26.04, FFmpeg 8.0.1). The macOS and
+# Windows jobs are exploratory (continue-on-error) because neither platform
+# has been built yet; see docs/BUILD.md.
+#
+# No secrets are used. The default GITHUB_TOKEN is limited to read access.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  linux:
+    name: Linux (Ubuntu 26.04)
+    runs-on: ubuntu-latest
+    # build.rs needs FFmpeg >= 7 (libavcodec 61.3); Ubuntu 24.04 runners
+    # ship FFmpeg 6.1, so build inside an Ubuntu 26.04 container.
+    container: ubuntu:26.04
+    timeout-minutes: 60
+    steps:
+      - name: System packages
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl git build-essential pkg-config python3 \
+            libavcodec-dev libavformat-dev libavutil-dev libswscale-dev \
+            libswresample-dev libavfilter-dev libass-dev libasound2-dev libva-dev \
+            ffmpeg desktop-file-utils appstream
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Toolchain components
+        # rust-toolchain.toml pins stable with rustfmt and clippy.
+        run: rustup show && cargo --version
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: |
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo clippy --workspace --all-targets --locked --features aether-app/dev-automation -- -D warnings
+      - name: Test media
+        run: scripts/gen-fixtures.sh
+      - name: Tests
+        # No GPU or sound card on the runner: tests that need one skip with
+        # a message (see docs/TEST_REPORT.md).
+        run: cargo test --workspace --locked
+      - name: Desktop metadata
+        run: |
+          desktop-file-validate packaging/linux/io.github.anascs12.Aether.desktop
+          appstreamcli validate --no-net \
+            packaging/linux/io.github.anascs12.Aether.metainfo.xml
+      - name: Third-party license bundle
+        run: python3 -I scripts/third-party-licenses.py "$RUNNER_TEMP/THIRD_PARTY_LICENSES.txt"
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: cargo-audit
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit
+
+  fuzz:
+    name: Fuzz smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nightly toolchain and cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo install cargo-fuzz --locked
+      - name: Run each target for 60 s
+        run: |
+          for t in media_source playlist settings chord names; do
+            cargo +nightly fuzz run "$t" -- -max_total_time=60
+          done
+      - name: Keep crashes
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-artifacts
+          path: fuzz/artifacts/
+
+  macos:
+    name: macOS (experimental)
+    runs-on: macos-14
+    continue-on-error: true
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libraries
+        run: brew install ffmpeg libass pkg-config
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --workspace --locked
+      - name: Test media
+        run: scripts/gen-fixtures.sh
+      - name: Tests
+        run: cargo test --workspace --locked
+      - name: Release binary
+        run: cargo build --release --locked -p aether-app
+      - uses: actions/upload-artifact@v4
+        with:
+          # Links Homebrew's FFmpeg and libass dylibs: needs
+          # `brew install ffmpeg libass` on the Mac that runs it.
+          name: aether-macos-arm64-binary
+          path: target/release/aether
+
+  windows:
+    name: Windows (experimental)
+    runs-on: windows-2022
+    continue-on-error: true
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      # The same pinned FFmpeg build as scripts/cross-windows.sh. It has no
+      # libass, so ASS styling is off on this build.
+      FFMPEG_TAG: autobuild-2026-12-12-12-49
+      FFMPEG_NAME: ffmpeg-n8.1.4-18-g22b33bc196-win64-gpl-shared-8.1
+      FFMPEG_SHA: 20b851d9638a3ca6cce8c4633d10209b740a121957f69ee1b9dfa6a96ab172b7
+    steps:
+      - uses: actions/checkout@v4
+      - name: FFmpeg (BtbN shared GPL build) and pkg-config
+        run: |
+          curl -sSL --fail -o ffmpeg.zip \
+            "https://github.com/BtbN/FFmpeg-Builds/releases/download/$FFMPEG_TAG/$FFMPEG_NAME.zip"
+          echo "$FFMPEG_SHA  ffmpeg.zip" | sha256sum -c
+          7z x -o"$RUNNER_TEMP" ffmpeg.zip > /dev/null
+          FF="$RUNNER_TEMP/$FFMPEG_NAME"
+          choco install pkgconfiglite -y --no-progress
+          echo "PKG_CONFIG_PATH=$(cygpath -w "$FF/lib/pkgconfig")" >> "$GITHUB_ENV"
+          echo "FFMPEG_DIR=$FF" >> "$GITHUB_ENV"
+          cygpath -w "$FF/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --workspace --locked
+      - name: Test media
+        run: scripts/gen-fixtures.sh
+      - name: Tests
+        run: cargo test --workspace --locked
+      - name: Release package
+        run: |
+          cargo build --release --locked -p aether-app
+          D=aether-windows-x86_64-msvc
+          mkdir -p "$D/licenses"
+          cp target/release/aether.exe "$D/"
+          cp "$FFMPEG_DIR"/bin/*.dll "$D/"
+          cp LICENSE "$D/licenses/LICENSE.txt"
+          cp "$FFMPEG_DIR/LICENSE.txt" "$D/licenses/FFmpeg-LICENSE.txt"
+          python -I scripts/third-party-licenses.py "$D/licenses/THIRD_PARTY_LICENSES.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aether-windows-x86_64
+          path: aether-windows-x86_64-msvc/

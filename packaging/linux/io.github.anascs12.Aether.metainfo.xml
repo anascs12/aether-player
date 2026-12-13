@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.anascs12.Aether</id>
+  <name>Aether Player</name>
+  <summary>Play video and audio files and streams</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.anascs12">
+    <name>Aether Player contributors</name>
+  </developer>
+  <description>
+    <p>
+      Aether Player is a desktop media player written in Rust on top of FFmpeg and
+      libass. It is an independent project, not affiliated with VideoLAN.
+    </p>
+    <ul>
+      <li>Hardware-accelerated decoding with automatic software fallback</li>
+      <li>Styled subtitles (ASS/SSA, SRT, WebVTT, bitmap formats)</li>
+      <li>Equalizer, audio and subtitle delay, speed control with pitch correction</li>
+      <li>A local media library with resume and continue watching</li>
+      <li>Media keys and desktop media controls (MPRIS)</li>
+      <li>No telemetry: history never leaves your computer</li>
+    </ul>
+  </description>
+  <url type="homepage">https://github.com/anascs12/aether-player</url>
+  <url type="bugtracker">https://github.com/anascs12/aether-player/issues</url>
+  <url type="vcs-browser">https://github.com/anascs12/aether-player</url>
+  <launchable type="desktop-id">io.github.anascs12.Aether.desktop</launchable>
+  <provides>
+    <binary>aether</binary>
+  </provides>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Player</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-13" type="development">
+      <description>
+        <p>First development snapshot. Linux only.</p>
+      </description>
+    </release>
+  </releases>
+</component>

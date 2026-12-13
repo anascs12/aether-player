@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Aether Player
+GenericName=Media Player
+Comment=Play video and audio files and streams
+Exec=aether %U
+TryExec=aether
+Icon=io.github.anascs12.Aether
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.github.anascs12.Aether
+Categories=AudioVideo;Video;Audio;Player;
+Keywords=video;movie;music;audio;player;subtitles;playlist;
+MimeType=video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;video/mpeg;video/mp2t;video/ogg;video/x-flv;video/3gpp;audio/mpeg;audio/mp4;audio/flac;audio/ogg;audio/opus;audio/x-wav;audio/aac;audio/x-matroska;audio/x-mpegurl;audio/x-scpls;application/vnd.apple.mpegurl;application/x-subrip;text/x-ssa;x-scheme-handler/rtsp;x-scheme-handler/rtmp;
