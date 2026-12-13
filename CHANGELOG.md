@@ -81,6 +81,7 @@ These were found during development, before any release:
 * A long local path is accepted again as a `file://` URI. Its
   percent-encoded form could exceed the length limit; found by fuzzing in
   CI.
+* `file://` URIs keep a Windows drive colon literal (`file:///C:/…`).
 * The Windows (MSVC) build links: the C shim's functions are no longer
   declared as DLL imports.
 

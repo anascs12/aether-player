@@ -103,6 +103,19 @@ First run, 2026-12-13, on commit `75d2136`
 | Windows (windows-2022, MSVC) | Fail at link: the shim's functions were declared as DLL imports (fixed since) |
 | macOS | Not started: GitHub no longer offers the `macos-14` image (now `macos-latest`) |
 
+Second run, on commit `c687037`
+([CI run 49093451072](https://github.com/anascs12/aether-player/actions/runs/49093451072)):
+
+| Job | Result |
+|---|---|
+| Linux, dependency audit | Pass |
+| Fuzz smoke test (5 targets, 60 s each) | Pass |
+| macOS (`macos-latest`, image macos-26-arm64, Homebrew FFmpeg) | **First macOS build.** Build, all tests and the release binary pass. Skipped tests could not be told apart from passes in that log; two fixtures (Theora, Vorbis) were not generated because Homebrew's FFmpeg lacks those encoders |
+| Windows (windows-2022, MSVC) | Builds and links. One test failed: `uris_round_trip_and_hide_credentials` used a Unix path, which is not absolute on Windows (test fixed; `file:///C:/…` now keeps the drive colon). The remaining crates did not run because cargo stopped at the first failure; CI now uses `--no-fail-fast` |
+
+Nothing has been run interactively on macOS or Windows; these are CI test
+results only.
+
 ## Fuzzing
 
 The machine has no nightly toolchain or `cargo-fuzz`, so the five targets in

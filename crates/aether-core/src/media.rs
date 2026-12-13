@@ -126,7 +126,8 @@ impl MediaSource {
                 };
                 let mut out = String::from("file://");
                 for b in bytes {
-                    if b.is_ascii_alphanumeric() || b"/-._~".contains(&b) {
+                    // ':' stays literal so Windows drives read "file:///C:/…".
+                    if b.is_ascii_alphanumeric() || b"/-._~:".contains(&b) {
                         out.push(b as char);
                     } else {
                         out.push_str(&format!("%{b:02X}"));
@@ -494,9 +495,13 @@ mod tests {
 
     #[test]
     fn uris_round_trip_and_hide_credentials() {
-        let f = MediaSource::File("/tmp/a b/ü#1.mkv".into());
+        #[cfg(not(windows))]
+        let (path, want) = ("/tmp/a b/ü#1:2.mkv", "file:///tmp/a%20b/%C3%BC%231:2.mkv");
+        #[cfg(windows)]
+        let (path, want) = (r"C:\tmp\a b\ü#1.mkv", "file:///C:/tmp/a%20b/%C3%BC%231.mkv");
+        let f = MediaSource::File(path.into());
         let uri = f.to_uri();
-        assert_eq!(uri, "file:///tmp/a%20b/%C3%BC%231.mkv");
+        assert_eq!(uri, want);
         assert_eq!(MediaSource::parse(&uri).unwrap(), f);
         let u = MediaSource::parse("https://user:secret@example.com/live/a.m3u8?x=1").unwrap();
         assert_eq!(u.to_uri(), "https://example.com/live/a.m3u8?x=1");

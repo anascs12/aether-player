@@ -119,7 +119,13 @@ jobs:
       - name: Test media
         run: scripts/gen-fixtures.sh
       - name: Tests
-        run: cargo test --workspace --locked
+        # Integration tests skip themselves without a GPU, sound card or
+        # fixture; --nocapture keeps their "skipping" notes, listed at the end.
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --workspace --locked --no-fail-fast -- --nocapture 2>&1 | tee test.log
+          echo "Skipped:"; grep -i "skipping" test.log || echo "  none"
       - name: Release binary
         run: cargo build --release --locked -p aether-app
       - uses: actions/upload-artifact@v4
@@ -162,7 +168,13 @@ jobs:
       - name: Test media
         run: scripts/gen-fixtures.sh
       - name: Tests
-        run: cargo test --workspace --locked
+        # Integration tests skip themselves without a GPU, sound card or
+        # fixture; --nocapture keeps their "skipping" notes, listed at the end.
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --workspace --locked --no-fail-fast -- --nocapture 2>&1 | tee test.log
+          echo "Skipped:"; grep -i "skipping" test.log || echo "  none"
       - name: Release package
         run: |
           cargo build --release --locked -p aether-app
