@@ -21,9 +21,12 @@ cargo fmt --all
   sets `PKG_CONFIG_PATH`; recreate it with
   `scripts/bootstrap-linux-sysroot.sh`.
 * Visual checks: build with `--features aether-app/dev-automation`, then run
-  with `AETHER_SCRIPT=script.txt AETHER_SNAPSHOT_DIR=dir xvfb-run -a
-  target/debug/aether --config-dir DIR`. The commands are listed in
-  `crates/aether-ui/src/automation.rs`.
+  with `env -u WAYLAND_DISPLAY AETHER_SCRIPT=script.txt
+  AETHER_SNAPSHOT_DIR=dir xvfb-run -a target/debug/aether --config-dir DIR`.
+  The commands are listed in `crates/aether-ui/src/automation.rs`.
+  **Always unset `WAYLAND_DISPLAY`**: the user's session sets it, and winit
+  prefers Wayland, so without it the window opens on the user's real
+  desktop instead of Xvfb.
 * `target/` grows past 8 GB. `cargo clean` is safe whenever space matters.
 
 ## Rules
