@@ -123,14 +123,17 @@ jobs:
           set -o pipefail
           cargo test --workspace --locked --no-fail-fast -- --nocapture 2>&1 | tee test.log
           echo "Skipped:"; grep -i "skipping" test.log || echo "  none"
-      - name: Release binary
-        run: cargo build --release --locked -p aether-app
+      - name: Release package
+        run: |
+          cargo build --release --locked -p aether-app
+          packaging/macos/package.sh target/release/aether
       - uses: actions/upload-artifact@v4
         with:
           # Links Homebrew's FFmpeg and libass dylibs: needs
           # `brew install ffmpeg libass` on the Mac that runs it.
-          name: aether-macos-arm64-binary
-          path: target/release/aether
+          name: aether-macos-arm64
+          path: dist/*.tar.gz*
+          if-no-files-found: error
 
   windows:
     name: Windows
@@ -172,16 +175,14 @@ jobs:
           cargo test --workspace --locked --no-fail-fast -- --nocapture 2>&1 | tee test.log
           echo "Skipped:"; grep -i "skipping" test.log || echo "  none"
       - name: Release package
+        env:
+          PYTHON: python
         run: |
           cargo build --release --locked -p aether-app
-          D=aether-windows-x86_64-msvc
-          mkdir -p "$D/licenses"
-          cp target/release/aether.exe "$D/"
-          cp "$FFMPEG_DIR"/bin/*.dll "$D/"
-          cp LICENSE "$D/licenses/LICENSE.txt"
-          cp "$FFMPEG_DIR/LICENSE.txt" "$D/licenses/FFmpeg-LICENSE.txt"
-          python -I scripts/third-party-licenses.py "$D/licenses/THIRD_PARTY_LICENSES.txt"
+          packaging/windows/package.sh target/release/aether.exe "$FFMPEG_DIR" \
+            "MSVC (x86_64-pc-windows-msvc) on GitHub Actions windows-2022"
       - uses: actions/upload-artifact@v4
         with:
           name: aether-windows-x86_64
-          path: aether-windows-x86_64-msvc/
+          path: dist/*.zip*
+          if-no-files-found: error

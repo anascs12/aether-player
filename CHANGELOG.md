@@ -6,8 +6,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-First development version, 0.1.0. Nothing has been released or tagged.
-Used on Linux. macOS and Windows build and pass the automated tests in
+Nothing yet.
+
+## [0.1.0] - 2026-12-13
+
+First public version, published as a pre-release. Used on Linux. macOS and Windows build and pass the automated tests in
 CI, but the app has not been used on them
 ([KNOWN_ISSUES](docs/KNOWN_ISSUES.md)).
 
@@ -92,3 +95,6 @@ These were found during development, before any release:
   published over MPRIS.
 * `unsafe` code is confined to `aether-ffmpeg`, and every block is
   documented.
+
+[Unreleased]: https://github.com/anascs12/aether-player/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/anascs12/aether-player/releases/tag/v0.1.0

@@ -49,6 +49,22 @@ used the app on either yet. See
 * **Private by default.** No telemetry, no accounts, no online lookups.
   History stays on your computer and can be cleared from Settings → Privacy.
 
+## Download
+
+Builds are on the
+[releases page](https://github.com/anascs12/aether-player/releases). They
+are previews and are not signed:
+
+| Platform | File | Needs |
+|---|---|---|
+| Linux x86-64 | `aether-<version>-linux-x86_64.tar.gz` | Ubuntu 26.04 or another distribution with FFmpeg 8 and libass (`sudo apt install ffmpeg`) |
+| macOS Apple Silicon | `aether-<version>-macos-arm64.tar.gz` | `brew install ffmpeg libass`; a command-line binary, not an app bundle |
+| Windows x86-64 | `aether-<version>-windows-x86_64.zip` | Windows 10 or 11; FFmpeg is included; subtitles without ASS styling |
+
+Each archive has a README with the exact steps. Only the Linux build has
+been used by a person so far; the macOS and Windows builds pass the
+automated tests on GitHub's runners.
+
 ## Quick start (Linux)
 
 ```sh

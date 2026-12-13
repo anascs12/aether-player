@@ -59,61 +59,19 @@ export PKG_CONFIG_LIBDIR_x86_64_pc_windows_gnullvm="$FF/lib/pkgconfig"
 cd "$ROOT"
 cargo build --release --locked --target "$TARGET" -p aether-app
 
-VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-NAME="aether-${VERSION}-windows-x86_64"
-STAGE="$ROOT/target/dist/$NAME"
-rm -rf "$STAGE"
-mkdir -p "$STAGE/licenses"
+# Debug info stays out of the package; MinGW runtime DLLs the program
+# imports (libc++, libunwind…) go in, if there are any.
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
 EXE="target/$TARGET/release/aether.exe"
-cp "$EXE" "$STAGE/"
-llvm-strip --strip-debug "$STAGE/aether.exe"
-cp "$FF"/bin/*.dll "$STAGE/"
-
-# Runtime DLLs from llvm-mingw that the program imports (libc++, libunwind…).
+llvm-strip --strip-debug -o "$TMP/aether.exe" "$EXE"
+EXTRA=()
 for dll in $(llvm-readobj --coff-imports "$EXE" | sed -n 's/^ *Name: \(.*\.dll\)$/\1/p' | sort -u); do
   src="$X/llvm-mingw/x86_64-w64-mingw32/bin/$dll"
-  [ -f "$src" ] && cp "$src" "$STAGE/"
+  [ -f "$src" ] && EXTRA+=("$src")
 done
-
-cp LICENSE "$STAGE/licenses/LICENSE.txt"
-cp docs/LICENSES.md "$STAGE/licenses/LICENSES.md"
-cp "$FF/LICENSE.txt" "$STAGE/licenses/FFmpeg-LICENSE.txt"
-python3 -I scripts/third-party-licenses.py "$STAGE/licenses/THIRD_PARTY_LICENSES.txt" "$TARGET"
-cat > "$STAGE/licenses/FFmpeg-SOURCE.txt" <<EOF
-The FFmpeg DLLs in this folder are an unmodified GPL build of FFmpeg
-($FFMPEG_NAME) made by BtbN/FFmpeg-Builds:
-  $FFMPEG_URL
-FFmpeg source: https://git.ffmpeg.org/ffmpeg.git (commit 22b33bc196,
-release/8.1 branch). Build scripts and all component sources:
-  https://github.com/BtbN/FFmpeg-Builds (release $FFMPEG_TAG)
-EOF
-cat > "$STAGE/README.txt" <<EOF
-Aether Player $VERSION for Windows (x86-64): untested preview
-https://github.com/anascs12/aether-player
-
-This build was cross-compiled on Linux (llvm-mingw, $TARGET). It has
-not been run on Windows yet, so expect problems, and please report them
-at https://github.com/anascs12/aether-player/issues
-
-Run aether.exe and keep the DLLs next to it. It needs 64-bit Windows 10
-or 11 (for the Universal C Runtime) and a graphics driver with
-Direct3D 12, Vulkan or OpenGL.
-
-Known gaps in this build:
-* No libass: subtitles show as plain text, without ASS/SSA styling or
-  positioning.
-* No media keys or "now playing" integration, and the screen saver is
-  not held off during playback.
-* No .exe icon, installer or file associations yet.
-
-Licenses are in the licenses folder. Aether Player is GPL-3.0-or-later
-and is not affiliated with VideoLAN or VLC.
-EOF
-
-mkdir -p "$ROOT/dist"
-rm -f "$ROOT/dist/$NAME.zip"
-(cd "$ROOT/target/dist" && python3 -I -m zipfile -c "$ROOT/dist/$NAME.zip" "$NAME")
-(cd "$ROOT/dist" && sha256sum "$NAME.zip" > "$NAME.zip.sha256")
-echo "wrote dist/$NAME.zip"
+FFMPEG_TAG="$FFMPEG_TAG" FFMPEG_NAME="$FFMPEG_NAME" TARGET="$TARGET" \
+  packaging/windows/package.sh "$TMP/aether.exe" "$FF" \
+  "llvm-mingw ($TARGET), cross-compiled on Linux" ${EXTRA[@]+"${EXTRA[@]}"}
 echo "imports of aether.exe:"
 llvm-readobj --coff-imports "$EXE" | sed -n 's/^ *Name: \(.*\.dll\)$/  \1/p' | sort -u

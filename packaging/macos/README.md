@@ -3,7 +3,8 @@
 Aether Player builds on macOS and passes its tests in GitHub CI
 (`macos-latest`, macOS 26 on Apple Silicon, Homebrew FFmpeg and libass;
 VideoToolbox hardware decoding and the Metal renderer were exercised). CI
-uploads a bare `aether` binary. **Nobody has used the app on a Mac yet**,
+packages the binary with `packaging/macos/package.sh` (binary, README and
+licenses; FFmpeg and libass come from Homebrew). **Nobody has used the app on a Mac yet**,
 and nothing below has been tried.
 
 ## Build

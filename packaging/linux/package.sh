@@ -9,7 +9,7 @@
 #
 # FFmpeg, libass, ALSA and libva are NOT bundled: the binary links the
 # system's shared libraries (see docs/BUILD.md). Extract into ~/.local or
-# /usr/local, e.g.  tar -xzf aether-*.tar.gz -C ~/.local --strip-components=1
+# /usr/local by copying bin/ and share/; README.txt at the top says how.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -37,6 +37,27 @@ install -Dm644 README.md "$STAGE/share/doc/aether/README.md"
 install -Dm644 docs/LICENSES.md "$STAGE/share/doc/aether/LICENSES.md"
 # Fails (status 2) if any crate's license text cannot be found.
 python3 -I scripts/third-party-licenses.py "$STAGE/share/doc/aether/THIRD_PARTY_LICENSES.txt"
+
+cat > "$STAGE/README.txt" <<EOF
+Aether Player $VERSION for Linux ($ARCH): preview
+https://github.com/anascs12/aether-player
+
+Built on Ubuntu 26.04. FFmpeg 8, libass and libva are not included: the
+program uses the system's copies. On Ubuntu 26.04:
+  sudo apt install ffmpeg
+
+Install for your user (no root needed), from this folder:
+  cp -r bin share ~/.local/
+Then log out and back in once if ~/.local/bin was not on your PATH
+before; Aether Player appears in the app grid. Or run bin/aether directly.
+
+Uninstall: delete ~/.local/bin/aether and the files named
+io.github.anascs12.Aether.* under ~/.local/share (applications,
+metainfo, icons/hicolor/*/apps).
+
+Licenses are in share/doc/aether. Aether Player is GPL-3.0-or-later and
+is not affiliated with VideoLAN or VLC.
+EOF
 
 # Validate metadata when the tools are available.
 if command -v desktop-file-validate >/dev/null; then
